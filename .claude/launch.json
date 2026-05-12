@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "kimsevarmi",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8080", "--directory", "C:\\Users\\rivia\\Desktop\\kimsevarmi-website"],
+      "port": 8080
+    }
+  ]
+}

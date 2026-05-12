@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kimse var mı? - Yurt Odanı Yönet</title>
+    <meta name="description" content="KYK yurt odanızda kimin olduğunu anında görün. Oda arkadaşlarınıza kolayca ulaşın. Yakında App Store ve Google Play'de!">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ===== RESET & BASE ===== */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --red: #BF4646;
+            --red-light: #d46a6a;
+            --red-dark: #9c3636;
+            --beige: #EDDCC6;
+            --cream: #FFF4EA;
+            --cream-light: #FFF9F3;
+            --teal: #7EACB5;
+            --teal-dark: #5f949e;
+            --dark: #2D2D2D;
+            --gray: #6B6B6B;
+            --gray-light: #A0A0A0;
+            --white: #FFFFFF;
+            --shadow-soft: 0 4px 24px rgba(0,0,0,0.06);
+            --shadow-medium: 0 8px 40px rgba(0,0,0,0.1);
+            --shadow-phone: 0 20px 60px rgba(0,0,0,0.15);
+            --radius: 16px;
+            --radius-lg: 24px;
+            --radius-xl: 32px;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--cream-light);
+            color: var(--dark);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* ===== UTILITY ===== */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+        .section-badge {
+            display: inline-block;
+            background: var(--cream);
+            border: 1px solid var(--beige);
+            color: var(--red);
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 6px 18px;
+            border-radius: 50px;
+            margin-bottom: 16px;
+            letter-spacing: 0.5px;
+        }
+        .section-title {
+            font-family: 'Quicksand', sans-serif;
+            font-size: clamp(1.8rem, 4vw, 2.6rem);
+            font-weight: 800;
+            color: var(--dark);
+            margin-bottom: 16px;
+            line-height: 1.25;
+        }
+        .section-desc {
+            font-size: 1.05rem;
+            color: var(--gray);
+            max-width: 560px;
+            line-height: 1.7;
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 1000;
+            background: rgba(255,249,243,0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(237,220,198,0.4);
+            transition: box-shadow 0.3s;
+        }
+        .navbar.scrolled { box-shadow: 0 2px 20px rgba(0,0,0,0.06); }
+        .navbar .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 72px;
+        }
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+        .navbar-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .navbar-logo img { width: 38px; height: 38px; object-fit: contain; }
+        .navbar-title {
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: var(--dark);
+        }
+        .navbar-title span { color: var(--red); }
+        .nav-links { display: flex; align-items: center; gap: 32px; list-style: none; }
+        .nav-links a {
+            text-decoration: none;
+            color: var(--gray);
+            font-weight: 600;
+            font-size: 0.92rem;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover { color: var(--red); }
+        .nav-cta {
+            background: var(--red) !important;
+            color: var(--white) !important;
+            padding: 10px 24px !important;
+            border-radius: 50px !important;
+            font-weight: 700 !important;
+            font-size: 0.9rem !important;
+            transition: background 0.2s, transform 0.2s !important;
+        }
+        .nav-cta:hover { background: var(--red-dark) !important; transform: translateY(-1px); }
+
+        /* Hamburger */
+        .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 8px; }
+        .hamburger span { display: block; width: 24px; height: 2.5px; background: var(--dark); border-radius: 2px; transition: 0.3s; }
+
+        /* ===== HERO ===== */
+        .hero {
+            padding: 140px 0 80px;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -120px; right: -200px;
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(126,172,181,0.15) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: -80px; left: -150px;
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(191,70,70,0.08) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        .hero .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+        .hero-content { max-width: 540px; }
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--cream);
+            border: 1px solid var(--beige);
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--red);
+            margin-bottom: 24px;
+            animation: fadeInUp 0.6s ease;
+        }
+        .hero-badge .pulse {
+            width: 8px; height: 8px;
+            background: var(--red);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        .hero-title {
+            font-family: 'Quicksand', sans-serif;
+            font-size: clamp(2.2rem, 5vw, 3.4rem);
+            font-weight: 900;
+            color: var(--dark);
+            line-height: 1.15;
+            margin-bottom: 20px;
+            animation: fadeInUp 0.6s ease 0.1s both;
+        }
+        .hero-title .highlight {
+            color: var(--red);
+            position: relative;
+        }
+        .hero-title .highlight::after {
+            content: '';
+            position: absolute;
+            bottom: 2px; left: 0; right: 0;
+            height: 6px;
+            background: rgba(191,70,70,0.15);
+            border-radius: 3px;
+        }
+        .hero-desc {
+            font-size: 1.1rem;
+            color: var(--gray);
+            line-height: 1.8;
+            margin-bottom: 36px;
+            animation: fadeInUp 0.6s ease 0.2s both;
+        }
+        .hero-buttons {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            animation: fadeInUp 0.6s ease 0.3s both;
+        }
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--red);
+            color: var(--white);
+            padding: 16px 32px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(191,70,70,0.3);
+        }
+        .btn-primary:hover { background: var(--red-dark); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(191,70,70,0.35); }
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--white);
+            color: var(--dark);
+            padding: 16px 32px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: all 0.3s;
+            border: 2px solid var(--beige);
+            cursor: pointer;
+        }
+        .btn-secondary:hover { border-color: var(--teal); color: var(--teal-dark); transform: translateY(-2px); }
+        .btn-icon { width: 20px; height: 20px; }
+
+        /* Hero Phone Mockup */
+        .hero-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            animation: fadeInUp 0.8s ease 0.3s both;
+        }
+        .phone-mockup {
+            position: relative;
+            width: 280px;
+        }
+        .phone-frame {
+            background: var(--white);
+            border-radius: 36px;
+            padding: 12px;
+            box-shadow: var(--shadow-phone);
+            position: relative;
+            z-index: 2;
+        }
+        .phone-frame img {
+            width: 100%;
+            border-radius: 26px;
+            display: block;
+        }
+        .phone-notch {
+            position: absolute;
+            top: 12px; left: 50%;
+            transform: translateX(-50%);
+            width: 120px; height: 28px;
+            background: var(--white);
+            border-radius: 0 0 16px 16px;
+            z-index: 3;
+        }
+        /* Floating elements around phone */
+        .float-card {
+            position: absolute;
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 14px 20px;
+            box-shadow: var(--shadow-medium);
+            z-index: 3;
+            animation: float 4s ease-in-out infinite;
+        }
+        .float-card-1 {
+            top: 60px; left: -80px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation-delay: 0s;
+        }
+        .float-card-1 .dot { width: 10px; height: 10px; background: #4CAF50; border-radius: 50%; }
+        .float-card-1 span { font-weight: 700; font-size: 0.85rem; color: var(--dark); }
+        .float-card-2 {
+            bottom: 100px; right: -70px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation-delay: 2s;
+        }
+        .float-card-2 .avatar-stack {
+            display: flex;
+        }
+        .float-card-2 .avatar-mini {
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            border: 2px solid var(--white);
+            margin-left: -8px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .float-card-2 .avatar-mini:first-child { margin-left: 0; }
+        .float-card-2 span { font-weight: 700; font-size: 0.8rem; color: var(--gray); white-space: nowrap; }
+        .float-card-3 {
+            bottom: 40px; left: -60px;
+            animation-delay: 1s;
+        }
+        .float-card-3 span { font-size: 0.8rem; font-weight: 600; color: var(--teal-dark); }
+
+        /* Floating avatars around phone */
+        .floating-avatar {
+            position: absolute;
+            border-radius: 50%;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+            z-index: 3;
+            border: 3px solid var(--white);
+        }
+        .floating-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .floating-avatar-1 {
+            width: 60px; height: 60px;
+            top: 20px; left: -90px;
+            animation: float 5s ease-in-out infinite;
+            animation-delay: 0.5s;
+        }
+        .floating-avatar-2 {
+            width: 50px; height: 50px;
+            top: 140px; right: -80px;
+            animation: float 4.5s ease-in-out infinite;
+            animation-delay: 1.5s;
+        }
+        .floating-avatar-3 {
+            width: 55px; height: 55px;
+            bottom: 180px; left: -75px;
+            animation: float 5.5s ease-in-out infinite;
+            animation-delay: 0.8s;
+        }
+        .floating-avatar-4 {
+            width: 45px; height: 45px;
+            top: 80px; right: -55px;
+            animation: float 4s ease-in-out infinite;
+            animation-delay: 2s;
+        }
+        .floating-avatar-5 {
+            width: 52px; height: 52px;
+            bottom: 60px; right: -70px;
+            animation: float 4.8s ease-in-out infinite;
+            animation-delay: 1s;
+        }
+
+        /* Decorative blobs */
+        .blob-1 {
+            position: absolute;
+            top: 20px; right: -30px;
+            width: 120px; height: 120px;
+            background: rgba(126,172,181,0.2);
+            border-radius: 50%;
+            filter: blur(30px);
+            z-index: 0;
+        }
+        .blob-2 {
+            position: absolute;
+            bottom: 30px; left: -40px;
+            width: 100px; height: 100px;
+            background: rgba(191,70,70,0.12);
+            border-radius: 50%;
+            filter: blur(25px);
+            z-index: 0;
+        }
+
+        /* ===== STATS BAR ===== */
+        .stats-bar {
+            padding: 40px 0;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+        .stat-card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            text-align: center;
+            border: 1px solid rgba(237,220,198,0.5);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .stat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-soft); }
+        .stat-icon { font-size: 2rem; margin-bottom: 12px; }
+        .stat-number { font-family: 'Quicksand'; font-size: 1.8rem; font-weight: 800; color: var(--red); }
+        .stat-label { font-size: 0.9rem; color: var(--gray); font-weight: 600; margin-top: 4px; }
+
+        /* ===== PROBLEM SECTION ===== */
+        .problem {
+            padding: 80px 0;
+        }
+        .problem-card {
+            background: linear-gradient(135deg, var(--cream) 0%, var(--white) 100%);
+            border-radius: var(--radius-xl);
+            padding: 60px;
+            border: 1px solid var(--beige);
+            position: relative;
+            overflow: hidden;
+        }
+        .problem-card::before {
+            content: '"';
+            position: absolute;
+            top: 20px; left: 30px;
+            font-size: 8rem;
+            color: rgba(191,70,70,0.08);
+            font-family: Georgia, serif;
+            line-height: 1;
+        }
+        .problem-text {
+            font-size: 1.15rem;
+            color: var(--dark);
+            line-height: 1.9;
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+        .problem-text strong { color: var(--red); }
+        .problem-emoji {
+            display: block;
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        /* ===== FEATURES ===== */
+        .features {
+            padding: 80px 0;
+        }
+        .features-header { text-align: center; margin-bottom: 60px; }
+        .features-header .section-desc { margin: 0 auto; }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+        .feature-card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 36px 28px;
+            border: 1px solid rgba(237,220,198,0.4);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: var(--beige);
+            transition: background 0.3s;
+        }
+        .feature-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-medium); }
+        .feature-card:hover::before { background: var(--red); }
+        .feature-icon {
+            width: 56px; height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+        }
+        .feature-icon.red { background: rgba(191,70,70,0.1); }
+        .feature-icon.teal { background: rgba(126,172,181,0.2); }
+        .feature-icon.beige { background: rgba(237,220,198,0.5); }
+        .feature-title {
+            font-family: 'Quicksand';
+            font-weight: 800;
+            font-size: 1.15rem;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+        .feature-desc {
+            font-size: 0.92rem;
+            color: var(--gray);
+            line-height: 1.7;
+        }
+
+        /* ===== HOW IT WORKS ===== */
+        .how-it-works {
+            padding: 80px 0;
+            background: var(--white);
+        }
+        .how-header { text-align: center; margin-bottom: 60px; }
+        .how-header .section-desc { margin: 0 auto; }
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            position: relative;
+        }
+        .steps-grid::before {
+            content: '';
+            position: absolute;
+            top: 40px; left: 12%; right: 12%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--beige), var(--red), var(--teal), var(--beige));
+            z-index: 0;
+        }
+        .step-card {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+        .step-number {
+            width: 56px; height: 56px;
+            border-radius: 50%;
+            background: var(--cream);
+            border: 3px solid var(--red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Quicksand';
+            font-weight: 900;
+            font-size: 1.2rem;
+            color: var(--red);
+            margin: 0 auto 20px;
+        }
+        .step-icon { font-size: 2.2rem; margin-bottom: 14px; }
+        .step-title {
+            font-family: 'Quicksand';
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--dark);
+            margin-bottom: 8px;
+        }
+        .step-desc {
+            font-size: 0.88rem;
+            color: var(--gray);
+            line-height: 1.6;
+        }
+
+        /* ===== SCREENSHOTS ===== */
+        .screenshots {
+            padding: 80px 0;
+        }
+        .screenshots-header { text-align: center; margin-bottom: 50px; }
+        .screenshots-header .section-desc { margin: 0 auto; }
+        .screenshots-carousel {
+            display: flex;
+            gap: 24px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 20px 24px 40px;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            cursor: grab;
+        }
+        .screenshots-carousel:active { cursor: grabbing; }
+        .screenshots-carousel::-webkit-scrollbar { display: none; }
+        .screenshot-item {
+            flex-shrink: 0;
+            width: 220px;
+            scroll-snap-align: center;
+            transition: transform 0.3s;
+        }
+        .screenshot-item:hover { transform: scale(1.05); }
+        .screenshot-item img {
+            width: 100%;
+            border-radius: 24px;
+            box-shadow: var(--shadow-medium);
+        }
+        .screenshot-label {
+            text-align: center;
+            margin-top: 12px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        /* ===== APP PREVIEW (Phone in hand style) ===== */
+        .app-preview {
+            padding: 80px 0;
+            background: var(--white);
+        }
+        .preview-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+        .preview-phones {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+        .preview-phone {
+            width: 200px;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: var(--shadow-phone);
+            transition: transform 0.4s;
+        }
+        .preview-phone:nth-child(2) { transform: translateY(30px); }
+        .preview-phone:hover { transform: translateY(-8px); }
+        .preview-phone:nth-child(2):hover { transform: translateY(22px); }
+        .preview-phone img { width: 100%; display: block; }
+        .preview-content { max-width: 440px; }
+        .preview-features { list-style: none; margin-top: 28px; }
+        .preview-features li {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .preview-features li > div:last-child {
+            flex: 1;
+            min-width: 0;
+        }
+        .preview-features .check {
+            width: 28px; height: 28px;
+            min-width: 28px;
+            min-height: 28px;
+            background: rgba(191,70,70,0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        .preview-features .check svg { width: 14px; height: 14px; color: var(--red); }
+        .preview-features h4 { font-family: 'Quicksand'; font-weight: 700; font-size: 1rem; margin-bottom: 2px; }
+        .preview-features p { font-size: 0.88rem; color: var(--gray); line-height: 1.5; }
+
+        /* ===== TEAM ===== */
+        .team {
+            padding: 80px 0;
+        }
+        .team-header { text-align: center; margin-bottom: 50px; }
+        .team-header .section-desc { margin: 0 auto; }
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+            max-width: 960px;
+            margin: 0 auto;
+        }
+        .team-card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 40px 32px;
+            text-align: center;
+            border: 1px solid rgba(237,220,198,0.4);
+            transition: all 0.3s;
+        }
+        .team-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-medium); }
+        .team-avatar {
+            width: 100px; height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+        .team-avatar.gulcin { background: linear-gradient(135deg, rgba(191,70,70,0.15), rgba(237,220,198,0.5)); }
+        .team-avatar.oguzhan { background: linear-gradient(135deg, rgba(126,172,181,0.3), rgba(237,220,198,0.5)); }
+        .team-avatar.gensa {
+            background: var(--white);
+            border: 2px solid rgba(237,220,198,0.5);
+        }
+        .team-avatar.gensa img {
+            width: 70px;
+            height: 70px;
+            object-fit: contain;
+        }
+        .team-card .team-link {
+            display: inline-block;
+            margin-top: 10px;
+            color: var(--red);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .team-card .team-link:hover { color: var(--red-dark); }
+        .team-name {
+            font-family: 'Quicksand';
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+        .team-role { font-size: 0.9rem; color: var(--red); font-weight: 600; margin-bottom: 12px; }
+        .team-desc { font-size: 0.88rem; color: var(--gray); line-height: 1.6; }
+        .team-brand {
+            text-align: center;
+            margin-top: 40px;
+        }
+        .team-brand-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--dark);
+            color: var(--white);
+            padding: 10px 28px;
+            border-radius: 50px;
+            font-family: 'Quicksand';
+            font-weight: 800;
+            font-size: 1.1rem;
+        }
+        .team-brand-logo span { color: var(--red); }
+
+        /* ===== CTA / DOWNLOAD ===== */
+        .cta {
+            padding: 80px 0;
+            background: var(--white);
+        }
+        .cta-card {
+            background: linear-gradient(135deg, var(--dark) 0%, #1a1a1a 100%);
+            border-radius: var(--radius-xl);
+            padding: 70px 60px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .cta-card::before {
+            content: '';
+            position: absolute;
+            top: -50%; right: -20%;
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(191,70,70,0.2) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        .cta-card::after {
+            content: '';
+            position: absolute;
+            bottom: -40%; left: -10%;
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(126,172,181,0.15) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        .cta-content { position: relative; z-index: 1; }
+        .cta-knock {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+        .cta-title {
+            font-family: 'Quicksand';
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 900;
+            color: var(--white);
+            margin-bottom: 16px;
+        }
+        .cta-title span { color: var(--red-light); }
+        .cta-desc {
+            font-size: 1.05rem;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 36px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .cta-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .store-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 28px;
+            border-radius: 14px;
+            text-decoration: none;
+            transition: all 0.3s;
+            border: 2px solid rgba(255,255,255,0.15);
+            background: rgba(255,255,255,0.05);
+        }
+        .store-btn:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.3); transform: translateY(-2px); }
+        .store-btn svg { width: 28px; height: 28px; fill: white; }
+        .store-btn-text { text-align: left; }
+        .store-btn-text .small { display: block; font-size: 0.7rem; color: rgba(255,255,255,0.6); font-weight: 500; }
+        .store-btn-text .big { display: block; font-size: 1rem; color: var(--white); font-weight: 700; }
+        .cta-note {
+            margin-top: 24px;
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.4);
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            padding: 48px 0 32px;
+            border-top: 1px solid var(--beige);
+        }
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .footer-left { display: flex; align-items: center; gap: 10px; }
+        .footer-logo {
+            width: 36px; height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .footer-logo img { width: 32px; height: 32px; object-fit: contain; }
+        .footer-text { font-size: 0.88rem; color: var(--gray); }
+        .footer-links { display: flex; gap: 24px; }
+        .footer-links a {
+            font-size: 0.88rem;
+            color: var(--gray);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+        .footer-links a:hover { color: var(--red); }
+        .footer-bottom {
+            text-align: center;
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid rgba(237,220,198,0.4);
+            font-size: 0.82rem;
+            color: var(--gray-light);
+        }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* Scroll animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 968px) {
+            .hero .container { grid-template-columns: 1fr; text-align: center; }
+            .hero-content { max-width: 100%; }
+            .hero-buttons { justify-content: center; }
+            .hero-visual { margin-top: 40px; }
+            .float-card-1 { left: -20px; }
+            .float-card-2 { right: -20px; }
+            .float-card-3 { left: -10px; }
+            .team-grid { grid-template-columns: repeat(3, 1fr); max-width: 100%; }
+            .preview-grid { grid-template-columns: 1fr; text-align: center; }
+            .preview-phones { order: -1; }
+            .preview-content { max-width: 100%; margin: 0 auto; }
+            .features-grid { grid-template-columns: repeat(2, 1fr); }
+            .steps-grid { grid-template-columns: repeat(2, 1fr); }
+            .steps-grid::before { display: none; }
+        }
+        @media (max-width: 640px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 72px; left: 0; right: 0;
+                background: var(--cream-light);
+                flex-direction: column;
+                padding: 24px;
+                gap: 16px;
+                border-bottom: 1px solid var(--beige);
+                box-shadow: var(--shadow-soft);
+            }
+            .nav-links.active { display: flex; }
+            .hamburger { display: flex; }
+            .hero { padding: 120px 0 60px; }
+            .features-grid { grid-template-columns: 1fr; }
+            .steps-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .team-grid { grid-template-columns: 1fr; max-width: 340px; }
+            .phone-mockup { width: 240px; }
+            .float-card { display: none; }
+            .floating-avatar-1 { width: 40px; height: 40px; top: 10px; left: -10px; }
+            .floating-avatar-2 { width: 35px; height: 35px; top: 100px; right: -10px; }
+            .floating-avatar-3 { width: 38px; height: 38px; bottom: 140px; left: -15px; }
+            .floating-avatar-4 { width: 32px; height: 32px; top: 60px; right: -5px; }
+            .floating-avatar-5 { width: 36px; height: 36px; bottom: 40px; right: -10px; }
+            .problem-card { padding: 36px 24px; }
+            .cta-card { padding: 48px 24px; }
+            .preview-phone { width: 160px; }
+            .screenshot-item { width: 200px; min-width: 200px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <div class="container">
+            <a href="#" class="navbar-brand">
+                <div class="navbar-logo">
+                    <img src="assets/logo.png" alt="Kimse var mı logo">
+                </div>
+                <span class="navbar-title">Kimse var <span>mı?</span></span>
+            </a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#ozellikler">Özellikler</a></li>
+                <li><a href="#nasil-calisir">Nasıl Çalışır</a></li>
+                <li><a href="#ekranlar">Ekranlar</a></li>
+                <li><a href="#ekip">Ekip</a></li>
+                <li><a href="#iletisim">İletişim</a></li>
+                <li><a href="#indir" class="nav-cta">İndir</a></li>
+            </ul>
+            <div class="hamburger" id="hamburger" onclick="document.getElementById('navLinks').classList.toggle('active')">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero" id="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <span class="pulse"></span>
+                    Yakında App Store & Google Play'de
+                </div>
+                <h1 class="hero-title">
+                    Yurt odanda<br>
+                    <span class="highlight">kimse var mı?</span>
+                </h1>
+                <p class="hero-desc">
+                    KYK yurt odanızdaki arkadaşlarınızın yurtta olup olmadığını anında görün.
+                    Kargo geldiğinde, acil bir durumda tek tek aramak yerine hemen bakın - kim yurtta, kim dışarıda?
+                </p>
+                <div class="hero-buttons">
+                    <a href="#indir" class="btn-primary">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Uygulamayı İndir
+                    </a>
+                    <a href="#nasil-calisir" class="btn-secondary">
+                        Nasıl Çalışır?
+                    </a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="blob-1"></div>
+                <div class="blob-2"></div>
+                <div class="phone-mockup">
+                    <div class="float-card float-card-1">
+                        <div class="dot"></div>
+                        <span>Gülçin Yurtta</span>
+                    </div>
+                    <div class="float-card float-card-2">
+                        <div class="avatar-stack">
+                            <div class="avatar-mini" style="background:#EDDCC6;">🧑</div>
+                            <div class="avatar-mini" style="background:#e8d4c0;">👩</div>
+                            <div class="avatar-mini" style="background:#d4e8ec;">👨</div>
+                        </div>
+                        <span>Oda 312</span>
+                    </div>
+                    <div class="float-card float-card-3">
+                        <span>🔑 KVM-312-AX7</span>
+                    </div>
+                    <div class="floating-avatar floating-avatar-1">
+                        <img src="assets/avatars/avatar1.png" alt="Avatar">
+                    </div>
+                    <div class="floating-avatar floating-avatar-2">
+                        <img src="assets/avatars/avatar2.png" alt="Avatar">
+                    </div>
+                    <div class="floating-avatar floating-avatar-3">
+                        <img src="assets/avatars/avatar3.png" alt="Avatar">
+                    </div>
+                    <div class="floating-avatar floating-avatar-4">
+                        <img src="assets/avatars/avatar4.png" alt="Avatar">
+                    </div>
+                    <div class="floating-avatar floating-avatar-5">
+                        <img src="assets/avatars/avatar5.png" alt="Avatar">
+                    </div>
+                    <div class="phone-frame">
+                        <img src="assets/screens/oda312.png" alt="Kimse var mı - Oda Görünümü">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="stats-bar">
+        <div class="container">
+            <div class="stats-grid reveal">
+                <div class="stat-card">
+                    <div class="stat-icon">🏠</div>
+                    <div class="stat-number">800+</div>
+                    <div class="stat-label">KYK Yurdu</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-number">700K+</div>
+                    <div class="stat-label">KYK Öğrencisi</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📦</div>
+                    <div class="stat-number">#1</div>
+                    <div class="stat-label">Yurt İçi Çözüm</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROBLEM -->
+    <section class="problem reveal">
+        <div class="container">
+            <div class="problem-card">
+                <span class="problem-emoji">🤔</span>
+                <p class="problem-text">
+                    KYK yurtlarının kalabalık odalarında, oda arkadaşlarımıza ulaşmamız gerektiğinde her birini tek tek arıyor
+                    ve onların da telefonu açmak için müsait olduğunu umuyoruz. Acil bir durum ya da genellikle
+                    <strong>kargo teslimatı</strong> için yurtta birisine ulaşmamız gerektiğinde bu durum can sıkıcı olabiliyor.
+                    Bu noktada, <strong>"Kimse var mı?"</strong> mobil uygulaması üzerinden oluşturduğumuz odada kimlerin yurtta
+                    olup olmadığını profillerinin <strong>çevrimiçi ya da çevrimdışı</strong> olduğuna bakarak öğrenebileceğiz.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="features" id="ozellikler">
+        <div class="container">
+            <div class="features-header reveal">
+                <span class="section-badge">Özellikler</span>
+                <h2 class="section-title">Yurt hayatını kolaylaştıran<br>her şey bir arada</h2>
+                <p class="section-desc">Basit, hızlı ve eğlenceli. Kimse var mı, yurt odanı yönetmenin en kolay yolu.</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card reveal">
+                    <div class="feature-icon red">🟢</div>
+                    <h3 class="feature-title">Anlık Durum Takibi</h3>
+                    <p class="feature-desc">Oda arkadaşlarının yurtta mı yoksa dışarıda mı olduğunu anında gör. Çevrimiçi / çevrimdışı durumu tek bakışta.</p>
+                </div>
+                <div class="feature-card reveal">
+                    <div class="feature-icon teal">🏠</div>
+                    <h3 class="feature-title">Oda Oluştur & Katıl</h3>
+                    <p class="feature-desc">Saniyeler içinde odanı oluştur, benzersiz Oda ID'sini arkadaşlarınla paylaş. Tek kodla odana katılsınlar.</p>
+                </div>
+                <div class="feature-card reveal">
+                    <div class="feature-icon beige">🔔</div>
+                    <h3 class="feature-title">Akıllı Bildirimler</h3>
+                    <p class="feature-desc">Talep, davet ve sistem bildirimleri. Kargon geldiğinde yurttaki arkadaşına hemen ulaş.</p>
+                </div>
+                <div class="feature-card reveal">
+                    <div class="feature-icon teal">😎</div>
+                    <h3 class="feature-title">3D Avatarlar</h3>
+                    <p class="feature-desc">Eğlenceli 3D karakter avatarlarından birini seç, profilini kişiselleştir. Herkes kendini benzersiz ifade etsin.</p>
+                </div>
+                <div class="feature-card reveal">
+                    <div class="feature-icon red">📦</div>
+                    <h3 class="feature-title">Kargo Takibi</h3>
+                    <p class="feature-desc">Kargon geldi ama sen dışarıdasın? Yurtta olan arkadaşına talep gönder, kargoyu teslim alsın.</p>
+                </div>
+                <div class="feature-card reveal">
+                    <div class="feature-icon beige">🔐</div>
+                    <h3 class="feature-title">Güvenli & Gizli</h3>
+                    <p class="feature-desc">Sadece onayladığın kişiler odana katılabilir. Veriler güvende, gizliliğin ön planda.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="how-it-works" id="nasil-calisir">
+        <div class="container">
+            <div class="how-header reveal">
+                <span class="section-badge">Nasıl Çalışır</span>
+                <h2 class="section-title">4 adımda başla</h2>
+                <p class="section-desc">Uygulamayı indir, odanı oluştur, arkadaşlarını ekle. Hepsi bu kadar!</p>
+            </div>
+            <div class="steps-grid">
+                <div class="step-card reveal">
+                    <div class="step-number">1</div>
+                    <div class="step-icon">📲</div>
+                    <h3 class="step-title">Uygulamayı İndir</h3>
+                    <p class="step-desc">App Store veya Google Play'den ücretsiz indir ve hesabını oluştur.</p>
+                </div>
+                <div class="step-card reveal">
+                    <div class="step-number">2</div>
+                    <div class="step-icon">🏠</div>
+                    <h3 class="step-title">Oda Oluştur</h3>
+                    <p class="step-desc">Yurt adını ve oda bilgilerini girerek kendi odanı oluştur.</p>
+                </div>
+                <div class="step-card reveal">
+                    <div class="step-number">3</div>
+                    <div class="step-icon">🔑</div>
+                    <h3 class="step-title">ID'yi Paylaş</h3>
+                    <p class="step-desc">Benzersiz Oda ID'ni arkadaşlarınla paylaş, onlar da katılsın.</p>
+                </div>
+                <div class="step-card reveal">
+                    <div class="step-number">4</div>
+                    <div class="step-icon">🎉</div>
+                    <h3 class="step-title">Hazırsın!</h3>
+                    <p class="step-desc">Artık odanda kimin olduğunu her an görebilirsin.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SCREENSHOTS -->
+    <section class="screenshots" id="ekranlar">
+        <div class="container">
+            <div class="screenshots-header reveal">
+                <span class="section-badge">Uygulama Ekranları</span>
+                <h2 class="section-title">Bir göz at</h2>
+                <p class="section-desc">Modern ve kullanıcı dostu arayüzüyle tanış.</p>
+            </div>
+        </div>
+        <div class="screenshots-carousel reveal">
+            <div style="min-width: 40px;"></div>
+            <div class="screenshot-item">
+                <img src="assets/screens/giris.png" alt="Giriş Yap">
+                <div class="screenshot-label">Giriş Yap</div>
+            </div>
+            <div class="screenshot-item">
+                <img src="assets/screens/anasayfa.png" alt="Ana Sayfa">
+                <div class="screenshot-label">Ana Sayfa</div>
+            </div>
+            <div class="screenshot-item">
+                <img src="assets/screens/odaolustur.png" alt="Oda Oluştur">
+                <div class="screenshot-label">Oda Oluştur</div>
+            </div>
+            <div class="screenshot-item">
+                <img src="assets/screens/odaolusturuldu.png" alt="Oda Oluşturuldu">
+                <div class="screenshot-label">Oda Hazır!</div>
+            </div>
+            <div class="screenshot-item">
+                <img src="assets/screens/oda312.png" alt="Oda 312">
+                <div class="screenshot-label">Oda Detay</div>
+            </div>
+            <div class="screenshot-item">
+                <img src="assets/screens/bildirimler.png" alt="Bildirimler">
+                <div class="screenshot-label">Bildirimler</div>
+            </div>
+            <div class="screenshot-item">
+                <img src="assets/screens/profil.png" alt="Profil">
+                <div class="screenshot-label">Profil</div>
+            </div>
+            <div class="screenshot-item">
+                <img src="assets/screens/odayakatil.png" alt="Odaya Katıl">
+                <div class="screenshot-label">Odaya Katıl</div>
+            </div>
+            <div style="min-width: 40px;"></div>
+        </div>
+    </section>
+
+    <!-- APP PREVIEW -->
+    <section class="app-preview">
+        <div class="container">
+            <div class="preview-grid">
+                <div class="preview-phones reveal">
+                    <div class="preview-phone">
+                        <img src="assets/screens/anasayfa.png" alt="Ana Sayfa">
+                    </div>
+                    <div class="preview-phone">
+                        <img src="assets/screens/bildirimler.png" alt="Bildirimler">
+                    </div>
+                </div>
+                <div class="preview-content reveal">
+                    <span class="section-badge">Neden Kimse var mı?</span>
+                    <h2 class="section-title">Yurt hayatı artık<br>daha kolay</h2>
+                    <p class="section-desc">Oda arkadaşlarınla bağlantıda kal, gereksiz aramaları unut.</p>
+                    <ul class="preview-features">
+                        <li>
+                            <div class="check">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            </div>
+                            <div>
+                                <h4>Anlık Görünürlük</h4>
+                                <p>Kim yurtta, kim dışarıda? Tek bakışta gör.</p>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="check">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            </div>
+                            <div>
+                                <h4>Kolay Talep Sistemi</h4>
+                                <p>Kargo, emanet, yardım... Tek tuşla talep gönder.</p>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="check">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            </div>
+                            <div>
+                                <h4>Tamamen Ücretsiz</h4>
+                                <p>Hiçbir ücret yok. İndir, kullan, keyfini çıkar.</p>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="check">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            </div>
+                            <div>
+                                <h4>Cross-Platform</h4>
+                                <p>iOS ve Android'de aynı deneyim.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TEAM -->
+    <section class="team" id="ekip">
+        <div class="container">
+            <div class="team-header reveal">
+                <span class="section-badge">Ekip</span>
+                <h2 class="section-title">Arkasındaki İsimler</h2>
+                <p class="section-desc">İki üniversite öğrencisinin yurt odasından doğan bir fikir.</p>
+            </div>
+            <div class="team-grid reveal">
+                <div class="team-card">
+                    <div class="team-avatar oguzhan">👨‍💻</div>
+                    <h3 class="team-name">Oğuzhan Akın</h3>
+                    <div class="team-role">Co-Founder & UI/UX Designer</div>
+                    <p class="team-desc">Uygulamanın fikir aşamasından tasarımına kadar her adımda yer alıyor. Kullanıcı deneyimini ve arayüz tasarımını şekillendiriyor.</p>
+                </div>
+                <div class="team-card">
+                    <div class="team-avatar gulcin">👩‍💻</div>
+                    <h3 class="team-name">Gülçin Ceylan</h3>
+                    <div class="team-role">Co-Founder & Developer</div>
+                    <p class="team-desc">Uygulamanın teknik altyapısını kuruyor ve geliştiriyor. Backend'den mobil uygulamaya kadar tüm yazılım sürecini yönetiyor.</p>
+                </div>
+                <div class="team-card">
+                    <div class="team-avatar gensa">
+                        <img src="assets/gensa.png" alt="Gensa Logo">
+                    </div>
+                    <h3 class="team-name">Gensa</h3>
+                    <div class="team-role">Sponsor</div>
+                    <p class="team-desc">Kimse var mı? projesinin geliştirilmesine destek veren sponsorumuz.</p>
+                    <a href="https://www.gensader.com/" target="_blank" rel="noopener" class="team-link">gensader.com &rarr;</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA / DOWNLOAD -->
+    <section class="cta" id="indir">
+        <div class="container">
+            <div class="cta-card reveal">
+                <div class="cta-content">
+                    <span class="cta-knock">🤜🚪</span>
+                    <h2 class="cta-title">Kapıyı çal,<br><span>odanı keşfet!</span></h2>
+                    <p class="cta-desc">Kimse var mı? yakında App Store ve Google Play'de. İlk indirenlere özel sürprizler için bizi takipte kal!</p>
+                    <div class="cta-buttons">
+                        <a href="#" class="store-btn" aria-label="App Store'dan İndir">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+                            <div class="store-btn-text">
+                                <span class="small">Yakında</span>
+                                <span class="big">App Store</span>
+                            </div>
+                        </a>
+                        <a href="#" class="store-btn" aria-label="Google Play'den İndir">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3.18 1.24c-.2.21-.32.52-.32.91v19.7c0 .39.12.7.32.91l.05.05L14.1 12.05v-.1L3.23 1.19l-.05.05zM17.72 15.67l-3.62-3.62v-.1l3.62-3.62.08.05 4.3 2.44c1.22.7 1.22 1.82 0 2.52l-4.3 2.44-.08-.11zM17.8 15.78L14.1 12.05 3.23 22.85c.41.43 1.07.48 1.82.03l12.75-7.1zM17.8 8.32L5.05 1.18C4.3.73 3.64.78 3.23 1.21L14.1 12.05l3.7-3.73z"/></svg>
+                            <div class="store-btn-text">
+                                <span class="small">Yakında</span>
+                                <span class="big">Google Play</span>
+                            </div>
+                        </a>
+                    </div>
+                    <p class="cta-note">Ücretsiz | iOS & Android</p>
+                    <div id="iletisim" style="margin-top: 28px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
+                        <p style="font-size: 0.9rem; color: rgba(255,255,255,0.5); margin-bottom: 8px;">İletişim</p>
+                        <a href="mailto:goooo4807@gmail.com" style="color: var(--red-light); font-weight: 700; font-size: 1rem; text-decoration: none;">goooo4807@gmail.com</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-left">
+                    <div class="footer-logo">
+                        <img src="assets/logo.png" alt="Kimse var mı logo">
+                    </div>
+                    <span class="footer-text">Kimse var mı? &copy; 2025</span>
+                </div>
+                <div class="footer-links">
+                    <a href="#ozellikler">Özellikler</a>
+                    <a href="#ekip">Ekip</a>
+                    <a href="mailto:goooo4807@gmail.com">İletişim</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                GO Gensa tarafından sevgiyle yapıldı ❤️
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Navbar scroll effect
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('scrolled', window.scrollY > 20);
+        });
+
+        // Scroll reveal animations
+        const reveals = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+        reveals.forEach(el => observer.observe(el));
+
+        // Smooth nav link clicks & close mobile menu
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                document.getElementById('navLinks').classList.remove('active');
+            });
+        });
+
+        // Auto-scroll screenshots carousel
+        const carousel = document.querySelector('.screenshots-carousel');
+        if (carousel) {
+            let scrollDir = 1;
+            let autoScroll;
+            const startAutoScroll = () => {
+                autoScroll = setInterval(() => {
+                    carousel.scrollLeft += scrollDir * 1;
+                    if (carousel.scrollLeft >= carousel.scrollWidth - carousel.clientWidth - 10) scrollDir = -1;
+                    if (carousel.scrollLeft <= 10) scrollDir = 1;
+                }, 30);
+            };
+            startAutoScroll();
+            carousel.addEventListener('mouseenter', () => clearInterval(autoScroll));
+            carousel.addEventListener('mouseleave', startAutoScroll);
+            carousel.addEventListener('touchstart', () => clearInterval(autoScroll), { passive: true });
+            carousel.addEventListener('touchend', () => setTimeout(startAutoScroll, 3000));
+
+            // Drag to scroll support
+            let isDown = false, startX, scrollLeft;
+            carousel.addEventListener('mousedown', (e) => {
+                isDown = true;
+                clearInterval(autoScroll);
+                startX = e.pageX - carousel.offsetLeft;
+                scrollLeft = carousel.scrollLeft;
+            });
+            carousel.addEventListener('mouseleave', () => { isDown = false; });
+            carousel.addEventListener('mouseup', () => { isDown = false; setTimeout(startAutoScroll, 3000); });
+            carousel.addEventListener('mousemove', (e) => {
+                if (!isDown) return;
+                e.preventDefault();
+                const x = e.pageX - carousel.offsetLeft;
+                carousel.scrollLeft = scrollLeft - (x - startX);
+            });
+        }
+    </script>
+</body>
+</html>
