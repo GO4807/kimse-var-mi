@@ -1286,7 +1286,7 @@
                     <div class="footer-logo">
                         <img src="assets/logo.webp" alt="Kimse var mı logo">
                     </div>
-                    <span class="footer-text">Kimse var mı? &copy; 2025</span>
+                    <span class="footer-text">Kimse var mı? &copy; <span id="yil">2026</span></span>
                 </div>
                 <div class="footer-links">
                     <a href="#ozellikler">Özellikler</a>
@@ -1301,6 +1301,9 @@
     </footer>
 
     <script>
+        // Footer telif yılı - HTML'deki sabit değeri güncel yılla değiştirir
+        document.getElementById('yil').textContent = new Date().getFullYear();
+
         // Navbar scroll effect
         const navbar = document.getElementById('navbar');
         window.addEventListener('scroll', () => {
